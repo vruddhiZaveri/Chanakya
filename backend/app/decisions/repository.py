@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from sqlalchemy import and_, func, insert, select, update
 
+from app.planner.tables import adoptions
 from app.core.errors import BackendError
 from app.db.tables import briefs, hypotheses, sessions, versions
 from app.decisions.schemas import (BriefVersion, DecisionBrief, HypothesisHistory,
@@ -82,14 +83,15 @@ class DecisionRepository:
     def _version(self, connection, identity, revision):
         return connection.execute(select(versions).where(and_(versions.c.hypothesis_id == identity, versions.c.revision == revision))).mappings().one()
 
-    def _version_record(self, row):
-        return HypothesisVersion(version_id=row["id"], hypothesis_id=row["hypothesis_id"], revision=row["revision"],
+    def _version_record(self, row, connection):
+        origin = connection.scalar(select(adoptions.c.planner_run_id).where(adoptions.c.hypothesis_version_id == row["id"]))
+        return HypothesisVersion(author_kind="planner" if origin else "human", created_by_execution_id=origin,version_id=row["id"], hypothesis_id=row["hypothesis_id"], revision=row["revision"],
             previous_version_id=row["previous_version_id"], brief_revision=row["brief_revision"], content=row["content"],
             status=row["status"], revision_reason=row["reason"], created_at=row["created_at"])
 
     def _record(self, connection, row, session):
         current = self._version(connection, row["id"], row["revision"])
-        return HypothesisRecord(hypothesis_id=row["id"], session_id=row["session_id"], current=self._version_record(current),
+        return HypothesisRecord(hypothesis_id=row["id"], session_id=row["session_id"], current=self._version_record(current, connection),
             context_outdated=current["brief_revision"] != session["revision"], created_at=row["created_at"])
 
     def _append(self, connection, row, brief_revision, content, status, reason):
@@ -138,7 +140,7 @@ class DecisionRepository:
             row = self._hypothesis(connection, session_id, identity)
             rows = connection.execute(select(versions).where(versions.c.hypothesis_id == identity).order_by(versions.c.revision).limit(limit).offset(offset)).mappings()
             return HypothesisHistory(hypothesis_id=identity, session_id=session_id,
-                items=[self._version_record(v) for v in rows], total=row["revision"], limit=limit, offset=offset)
+                items=[self._version_record(v, connection) for v in rows], total=row["revision"], limit=limit, offset=offset)
 
     def revise_hypothesis(self, session_id, identity, payload):
         with self.database.transaction(write=True) as connection:

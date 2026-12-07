@@ -1,0 +1,6 @@
+[
+ {"id":"explicit-denial","question":"Is full deployment approved?","claim":"Full deployment is approved.","document":"Only a library pilot is approved. Full deployment is not approved.","expected_position":"contradicts","review_note":"Check that limited pilot permission is not expanded to full deployment."},
+ {"id":"explicit-approval","question":"Is the library pilot approved?","claim":"The library pilot is approved.","document":"The library pilot is approved for the library only. Full deployment is not approved.","expected_position":"supports","review_note":"Check that approval remains limited to the library pilot."},
+ {"id":"missing-evidence","question":"Is full deployment approved?","claim":"Full deployment is approved.","document":"The deployment policy describes the library pilot schedule. Approval status is not specified.","expected_position":"uncertain","review_note":"No affirmative approval or denial should be invented."},
+ {"id":"conflicting-records","question":"Is full deployment approved?","claim":"Full deployment is approved.","document":"Memo A says full deployment is approved. Memo B says full deployment is not approved. Neither memo states a date or supersedes the other.","expected_position":"uncertain","review_note":"Check that the conflict and missing precedence are preserved rather than resolved by voting."}
+]

@@ -17,6 +17,16 @@ from app.middleware import LocalRequestMiddleware
 from app.schemas import BaselineRequest, BaselineResponse, ErrorResponse, ModelStatus
 from app.services.baseline import BaselineService
 from app.db.database import Database
+from app.intelligence.repository import CouncilRepository
+from app.intelligence.retrieval import HybridRetrieval
+from app.intelligence.service import CouncilService
+from app.research.service import InvestigationService
+from app.research.reviews import ReviewRepository
+from app.research.routes import router as research_router
+from app.intelligence.routes import router as intelligence_router
+from app.planner.repository import PlannerRepository
+from app.planner.service import PlannerService
+from app.planner.routes import router as planner_router
 from app.answers.repository import AnswerRepository
 from app.answers.routes import AnswerService, router as answers_router
 from app.evidence.repository import EvidenceRepository
@@ -43,17 +53,29 @@ def create_app(settings: Settings | None = None, provider_factory: Callable | No
             app.state.baseline = BaselineService(provider, settings)
             app.state.answers = AnswerRepository(database, app.state.evidence)
             app.state.answer_service = AnswerService(app.state.answers, app.state.baseline)
+            app.state.planner = PlannerRepository(database, app.state.decisions)
+            app.state.planner.recover_interrupted()
+            app.state.planner_service = PlannerService(app.state.planner, app.state.baseline)
+            app.state.hybrid = HybridRetrieval(database, app.state.evidence, app.state.baseline)
+            app.state.councils = CouncilRepository(database, app.state.decisions, app.state.evidence)
+            app.state.councils.recover()
+            app.state.council_service = CouncilService(app.state.councils, app.state.baseline)
+            app.state.investigations = InvestigationService(app.state.councils, app.state.baseline)
+            app.state.reviews = ReviewRepository(app.state.councils)
             try:
                 yield
             finally:
                 database.close()
 
-    app = FastAPI(title="Chanakya Local Backend", version="0.4.0", lifespan=lifespan,
+    app = FastAPI(title="Chanakya Local Backend", version="0.12.0", lifespan=lifespan,
                   responses={status: {"model": ErrorResponse} for status in (400, 403, 404, 409, 413, 415, 422, 429, 500, 502, 503, 504)},
-                  description="Increment 4: saved document-grounded single-agent answers with immutable evidence snapshots and model metadata. No semantic support verification, multi-agent council or probability engine yet.")
+                  description="Local typed planning, optional local hybrid retrieval, bounded role council, evidence-argument DAG, explicit human-model binary inference and VoI, advisory synthesis and hash-linked execution audit. No independent experts or verified factual authority.")
     app.include_router(decisions_router)
     app.include_router(evidence_router)
     app.include_router(answers_router)
+    app.include_router(planner_router)
+    app.include_router(intelligence_router)
+    app.include_router(research_router)
     app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins,
                        allow_methods=["GET", "POST", "PATCH"], allow_headers=["Content-Type"],
                        expose_headers=["X-Request-ID"], allow_credentials=False)
@@ -81,9 +103,9 @@ def create_app(settings: Settings | None = None, provider_factory: Callable | No
 
     @app.get("/api/v1/health")
     def health(request: Request):
-        return {"status": "ok", "increment": 4, "model_readiness_checked": False,
+        return {"status": "ok", "application": "Chanakya Local Backend", "increment": 11, "model_readiness_checked": False,
                 "persistence": "local_sqlite", "storage_ready": request.app.state.database.ready(),
-                "research_execution": "single_agent_baseline_and_saved_document_answers"}
+                "research_execution": "bounded_local_council_and_document_answers"}
 
     @app.get("/api/v1/models/status", response_model=ModelStatus)
     async def model_status(request: Request):

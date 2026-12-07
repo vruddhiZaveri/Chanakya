@@ -93,3 +93,48 @@ def test_real_document_retrieval_to_saved_local_model_answer():
             assessment["answer"],
         )
         print("LIVE SAVED ANSWER ID:", saved["answer_id"])
+
+
+@pytest.mark.live
+@pytest.mark.skipif(
+    os.getenv("CHANAKYA_RUN_LIVE_TESTS") != "1",
+    reason="Opt in on the machine running local Ollama",
+)
+def test_real_local_planner_proposes_a_typed_investigation():
+    from uuid import uuid4
+
+    with TestClient(create_app(Settings()), base_url="http://localhost") as client:
+        decision = client.post(
+            "/api/v1/sessions",
+            json={
+                "query": "Is full deployment approved?",
+                "domain_key": "education",
+                "objective": "Determine the approved deployment scope",
+                "constraints": ["Do not assume approval beyond the written policy."],
+            },
+        )
+        assert decision.status_code == 201, decision.text
+        path = "/api/v1/sessions/" + decision.json()["session_id"]
+        req = {"expected_session_revision": 1, "idempotency_key": str(uuid4())}
+        response = client.post(path + "/planner-runs", json=req)
+        assert response.status_code == 200, response.text
+        run = response.json()
+        assert run["status"] == "completed"
+        assert run["plan"]["probability"]["posterior"] is None
+        assert client.post(path + "/planner-runs", json=req).json() == run
+        assert client.get(path + "/hypotheses").json()["total"] == 0
+        print("\nLIVE PLANNER PROPOSAL (inspect relevance manually):", run["plan"])
+        if run["plan"]["hypothesis"] is not None:
+            assert len(run["plan"]["tasks"]) == 4
+            adopted = client.post(
+                path + "/planner-runs/" + run["run_id"] + "/adopt",
+                json={"expected_session_revision": 1},
+            )
+            assert adopted.status_code == 200, adopted.text
+            hypothesis = client.get(
+                path + "/hypotheses/" + adopted.json()["hypothesis_id"]
+            ).json()
+            assert hypothesis["current"]["author_kind"] == "planner"
+            assert hypothesis["current"]["status"] == "proposed"
+        else:
+            assert run["plan"]["clarification_questions"]

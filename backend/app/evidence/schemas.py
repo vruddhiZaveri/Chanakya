@@ -50,6 +50,7 @@ class EvidenceSnapshot(StrictModel):
     passages: list[Passage]
     document_version_ids: list[str]
     created_at: str
+    retrieval_details: dict | None = None
     retrieval_method: str = "lexical-bm25-v1"
     offset_basis: str = "Unicode character offsets in the stored extracted page text"
     score_meaning: str = (

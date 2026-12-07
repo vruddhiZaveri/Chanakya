@@ -1,0 +1,16 @@
+.intelligence-section{margin:32px 0;padding:28px 0;border-top:1px solid #344047;min-width:0}.intelligence-section h2{margin:0 0 20px;line-height:1.3}.intelligence-section p,.intelligence-workspace p{line-height:1.8;max-width:90ch}.intelligence-section label{display:block;margin:18px 0 10px}.intelligence-section select{width:100%;max-width:100%;margin-bottom:16px}.intelligence-turn{padding:22px 0;border-bottom:1px solid #344047;overflow-wrap:anywhere}.intelligence-turn h3{margin:0 0 14px;line-height:1.4}.intelligence-workspace .actions{gap:12px;flex-wrap:wrap;margin:20px 0}.intelligence-workspace .mono,.intelligence-hash{overflow-wrap:anywhere}.intelligence-workspace h1{line-height:1.2;margin:18px 0 24px}.intelligence-table{overflow:auto;max-width:100%}.intelligence-table table{width:100%;border-collapse:collapse}.intelligence-table td,.intelligence-table th{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid #344047;overflow-wrap:anywhere;min-width:120px}.intelligence-workspace .status-label{position:static;transform:none;white-space:normal;margin:12px 0 20px}
+
+/* Research controls keep long evidence and identifiers inside the available width. */
+.research-gap-panels { min-width:0; overflow-wrap:anywhere; }
+.research-gap-panels h3,.research-gap-panels h4 {margin:20px 0 10px;line-height:1.5;}
+.research-gap-panels article {padding-block:16px;}
+.research-review-form {display:grid;gap:18px;max-width:780px;margin:24px 0;}
+.research-review-form label {display:grid;gap:8px;line-height:1.6;}
+.research-review-form .checkbox-row {display:flex;align-items:center;gap:12px;}
+.research-review-form .checkbox-row input {width:18px;height:18px;flex:0 0 18px;}
+.research-review-form .button {justify-self:start;}
+.research-review-form textarea {min-height:110px;}
+.research-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:20px;margin:24px 0;}
+.research-metrics div {padding:16px;border:1px solid var(--border,#344047);border-radius:10px;}
+.research-metrics dt {font-size:13px;color:var(--muted,#A9B5B4);}
+.research-metrics dd {margin:10px 0 0;font-size:18px;}

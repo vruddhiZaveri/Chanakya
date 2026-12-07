@@ -138,8 +138,8 @@ class HypothesisVersion(StrictModel):
     content: HypothesisContent
     status: HypothesisStatus
     revision_reason: str
-    author_kind: Literal["human"] = "human"
-    created_by_execution_id: None = None
+    author_kind: Literal["human", "planner"] = "human"
+    created_by_execution_id: str | None = None
     created_at: str
     probability: ProbabilityUnavailable = Field(default_factory=ProbabilityUnavailable)
 

@@ -1,3 +1,15 @@
+# Current update — Evidence quotes and unresolved disputes
+
+New council runs require exact source quotations for every citation and preserve all six role positions in structured unresolved-dispute records. Quote membership is checked; factual support and source authenticity remain unverified. Historical runs replay unchanged. See [the implementation and live-check guide](../docs/RESEARCH_GAPS_1_EVIDENCE_AND_DISPUTES.md). Older release notes below describe their historical scope.
+
+# Current release — Local Reasoning Core
+
+The approved dark interface now connects typed planning, local document retrieval, a bounded six-role council, evidence/argument DAG, qualitative jury and consensus, advisory synthesis and hash-linked audit. Optional binary Bayes/VoI calculations require explicit human assumptions; no calibrated confidence or automatic external web/domain research is claimed. See [the current guide](../docs/LOCAL_REASONING_CORE.md) for installation, scope and real-model verification. Older increment notes below describe historical checkpoints.
+
+# Current increment: 6 — Typed Planner
+
+See [INCREMENT_6.md](docs/INCREMENT_6.md) for the current setup, single-process requirements, local Qwen tests and Planner API walkthrough. Migration head is `0004_planning`. No additional dependencies or frontend changes are required. Earlier foundation documentation follows for reference.
+
 # Local frontend/backend integration 5
 
 The approved dark frontend now connects to the existing Increment 4 APIs. See [the integration guide](../docs/FRONTEND_BACKEND_INTEGRATION_5.md) for localhost:5174 origins, running both servers, testing and the real-Qwen browser walkthrough. No schema or dependency change is needed. Historical notes below describe earlier scopes.

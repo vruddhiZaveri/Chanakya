@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError, TimeoutError as Poo
 
 from app.core.errors import BackendError
 
-SCHEMA_REVISION = "0003_answers"
+SCHEMA_REVISION = "0006_research_reviews"
 
 
 def make_engine(path: Path):

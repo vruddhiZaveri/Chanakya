@@ -13,6 +13,7 @@ class Settings(BaseSettings):
         extra="forbid",
     )
     model_name: str = "qwen2.5:3b"
+    embedding_model_name: str = "nomic-embed-text:latest"
     ollama_base_url: str = "http://127.0.0.1:11434"
     expected_model_digest: str | None = None
     context_tokens: int = Field(default=4096, ge=2048, le=4096)
@@ -49,7 +50,7 @@ class Settings(BaseSettings):
             raise ValueError("Invalid Ollama port") from error
         return value.rstrip("/")
 
-    @field_validator("model_name")
+    @field_validator("model_name", "embedding_model_name")
     @classmethod
     def local_model_name(cls, value: str) -> str:
         import re
